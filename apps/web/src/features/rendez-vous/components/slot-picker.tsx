@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertCircle, Calendar, Loader2, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { bookAppointmentAction } from "@/features/rendez-vous/actions";
 import type { AvailableSlot } from "@/features/rendez-vous/services/appointment-service";
@@ -37,11 +38,19 @@ export function SlotPicker({ slots }: SlotPickerProps) {
 
   function handleSuggestLeastLoaded() {
     if (slots.length === 0) return;
-    const best = slots.reduce((min, cur) =>
-      cur.loadScore < min.loadScore ? cur : min
+    const minScore = slots.reduce(
+      (min, cur) => (cur.loadScore < min ? cur.loadScore : min),
+      slots[0].loadScore
     );
-    setSelectedDay(best.dayLabel);
-    setSelectedIso(best.startIso);
+    const bestCandidates = slots.filter(
+      (s) => s.loadScore === minScore || s.recommended
+    );
+    const pool = bestCandidates.length > 0 ? bestCandidates : slots;
+    const currentIndex = pool.findIndex((s) => s.startIso === selectedIso);
+    const nextBest = pool[(currentIndex + 1) % pool.length];
+    setSelectedDay(nextBest.dayLabel);
+    setSelectedIso(nextBest.startIso);
+    toast.success(`Créneau conseillé : ${nextBest.dayLabel} à ${nextBest.timeLabel}`);
   }
 
   return (
