@@ -51,6 +51,15 @@ export default async function AdminFraudAlertsPage({
           }
         />
 
+        <p
+          role="note"
+          className="rounded-xl border border-amber-300/70 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-950"
+        >
+          Message de prudence : les scores et classifications IA sont fournis à titre{" "}
+          <strong>indicatif</strong> pour aider au contrôle ; aucune sanction n&apos;est
+          automatique et <strong>la décision finale reste humaine</strong>.
+        </p>
+
         {/* Barre de filtres compacte */}
         <form method="GET" className="flex flex-wrap items-center gap-2">
           <select

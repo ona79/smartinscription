@@ -140,7 +140,16 @@ def test_train_synthetic_writes_metrics_report() -> None:
     assert report["source"] == "synthetic"
     assert report["split_strategy"] == "chronological_80_20"
     assert "mae" in report["affluence"]
+    assert "rmse" in report["affluence"]
+    assert "r2" in report["affluence"]
+    importances = report["affluence"]["feature_importances"]
+    assert len(importances) == 7
+    assert importances == sorted(importances, key=lambda x: x["importance"], reverse=True)
     assert "confusion_matrix" in report["anomalies"]
+    assert "precision" in report["anomalies"]
+    assert "recall" in report["anomalies"]
+    assert "f1" in report["anomalies"]
     assert METRICS_PATH.exists()
     parsed = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
     assert parsed["affluence"]["train_size"] > 0
+    assert parsed["affluence"]["rmse"] >= parsed["affluence"]["mae"]

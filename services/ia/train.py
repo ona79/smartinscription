@@ -8,9 +8,13 @@ from pathlib import Path
 import joblib
 import numpy as np
 from sklearn.ensemble import IsolationForest, RandomForestRegressor
-from sklearn.metrics import confusion_matrix, mean_absolute_error, r2_score
+from sklearn.metrics import confusion_matrix, mean_absolute_error, mean_squared_error, r2_score
 
-from app.affluence_model import AFFLUENCE_MODEL_PATH, ARTIFACTS_DIR
+from app.affluence_model import (
+    AFFLUENCE_MODEL_PATH,
+    ARTIFACTS_DIR,
+    compute_sorted_feature_importances,
+)
 from app.anomaly_model import ANOMALY_MODEL_PATH
 from app.data_validation import (
     AffluenceRow,
@@ -130,7 +134,9 @@ def train_models(
 
     y_aff_pred = rf.predict(x_aff_test)
     aff_mae = round(float(mean_absolute_error(y_aff_test, y_aff_pred)), 3)
+    aff_rmse = round(float(math.sqrt(mean_squared_error(y_aff_test, y_aff_pred))), 3)
     aff_r2 = round(float(r2_score(y_aff_test, y_aff_pred)), 3) if len(y_aff_test) > 1 else 0.0
+    aff_importances = compute_sorted_feature_importances(rf)
 
     # Modèle d'anomalies (IsolationForest)
     pay_split = max(1, int(len(x_pay) * 0.8))
@@ -144,6 +150,13 @@ def train_models(
     raw_preds = iforest.predict(x_pay_test)
     y_pay_pred = (raw_preds == -1).astype(int)
     tn, fp, fn, tp = confusion_matrix(y_pay_test, y_pay_pred, labels=[0, 1]).ravel()
+    precision = round(float(tp / (tp + fp)), 3) if (tp + fp) > 0 else 0.0
+    recall = round(float(tp / (tp + fn)), 3) if (tp + fn) > 0 else 0.0
+    f1 = (
+        round(float((2 * precision * recall) / (precision + recall)), 3)
+        if (precision + recall) > 0
+        else 0.0
+    )
 
     report = {
         "source": source,
@@ -153,7 +166,9 @@ def train_models(
             "train_size": int(len(x_aff_train)),
             "test_size": int(len(x_aff_test)),
             "mae": aff_mae,
+            "rmse": aff_rmse,
             "r2": aff_r2,
+            "feature_importances": aff_importances,
         },
         "anomalies": {
             "train_size": int(len(x_pay_train)),
@@ -164,6 +179,9 @@ def train_models(
                 "fn": int(fn),
                 "tp": int(tp),
             },
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
         },
     }
 

@@ -1,0 +1,62 @@
+{
+  "source": "synthetic",
+  "trained_at": "2026-12-05T00:36:55.954057+00:00",
+  "split_strategy": "chronological_80_20",
+  "affluence": {
+    "train_size": 9504,
+    "test_size": 2376,
+    "mae": 0.812,
+    "rmse": 1.011,
+    "r2": 0.923,
+    "feature_importances": [
+      {
+        "feature": "peak_factor",
+        "label": "Facteur de pic",
+        "importance": 0.4025
+      },
+      {
+        "feature": "dow",
+        "label": "Jour de la semaine",
+        "importance": 0.2164
+      },
+      {
+        "feature": "is_weekend",
+        "label": "Week-end",
+        "importance": 0.1889
+      },
+      {
+        "feature": "hour",
+        "label": "Heure",
+        "importance": 0.1
+      },
+      {
+        "feature": "ufr_idx",
+        "label": "UFR",
+        "importance": 0.0813
+      },
+      {
+        "feature": "day_idx",
+        "label": "Jour de campagne",
+        "importance": 0.0072
+      },
+      {
+        "feature": "year_idx",
+        "label": "Ann\u00e9e acad\u00e9mique",
+        "importance": 0.0036
+      }
+    ]
+  },
+  "anomalies": {
+    "train_size": 512,
+    "test_size": 128,
+    "confusion_matrix": {
+      "tn": 82,
+      "fp": 6,
+      "fn": 0,
+      "tp": 40
+    },
+    "precision": 0.87,
+    "recall": 1.0,
+    "f1": 0.93
+  }
+}

@@ -27,6 +27,7 @@ import { getAdminStatistics } from "@/features/admin/queries";
 import { requireRole } from "@/features/auth/lib/session";
 import { generateIaPredictionsAction } from "@/features/ia/actions";
 import { IaActionButton } from "@/features/ia/components/ia-action-button";
+import { getIaMetricsReport } from "@/features/ia/metrics-report";
 import { measurePerf } from "@/lib/perf";
 
 function StatsTablesSkeleton() {
@@ -49,8 +50,8 @@ function StatsTablesSkeleton() {
 }
 
 async function AdminStatsContent() {
-  const { ufrs, paymentsByMethod, predictions, registrationsByDay } =
-    await getAdminStatistics();
+  const [{ ufrs, paymentsByMethod, predictions, registrationsByDay }, iaMetrics] =
+    await Promise.all([getAdminStatistics(), Promise.resolve(getIaMetricsReport())]);
 
   const paymentChartData = paymentsByMethod.map((row) => ({
     method: PAYMENT_METHOD_LABELS_FR[row.moyen as PaymentMethod],
@@ -197,6 +198,125 @@ async function AdminStatsContent() {
           </CardContent>
         </Card>
       )}
+
+      {/* Évaluation des modèles IA & Facteurs influents */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="min-w-0 rounded-xl border border-border bg-surface py-0 shadow-xs">
+          <CardHeader className="px-4 pt-4 pb-2 sm:px-5">
+            <CardTitle className="text-sm font-semibold sm:text-base">
+              Régression d&apos;affluence (RandomForest) · Jeu de test ({iaMetrics.affluence.test_size})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 px-4 pt-0 pb-4 sm:px-5">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg border border-border bg-background/50 p-2">
+                <p className="text-[11px] text-muted-foreground">MAE</p>
+                <p className="font-mono text-sm font-semibold text-foreground">
+                  {iaMetrics.affluence.mae}
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-2">
+                <p className="text-[11px] text-muted-foreground">RMSE</p>
+                <p className="font-mono text-sm font-semibold text-foreground">
+                  {iaMetrics.affluence.rmse}
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-2">
+                <p className="text-[11px] text-muted-foreground">R²</p>
+                <p className="font-mono text-sm font-semibold text-foreground">
+                  {iaMetrics.affluence.r2}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Facteurs influents (feature importances)
+              </p>
+              <div className="space-y-1.5">
+                {iaMetrics.affluence.feature_importances.map((item) => (
+                  <div key={item.feature} className="space-y-0.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-foreground">{item.label}</span>
+                      <span className="font-mono text-muted-foreground">
+                        {(item.importance * 100).toFixed(1)} %
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-brand"
+                        style={{ width: `${Math.min(100, item.importance * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0 rounded-xl border border-border bg-surface py-0 shadow-xs">
+          <CardHeader className="px-4 pt-4 pb-2 sm:px-5">
+            <CardTitle className="text-sm font-semibold sm:text-base">
+              Détection d&apos;anomalies (IsolationForest) · Jeu de test ({iaMetrics.anomalies.test_size})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 px-4 pt-0 pb-4 sm:px-5">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg border border-border bg-background/50 p-2">
+                <p className="text-[11px] text-muted-foreground">Précision</p>
+                <p className="font-mono text-sm font-semibold text-foreground">
+                  {iaMetrics.anomalies.precision}
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-2">
+                <p className="text-[11px] text-muted-foreground">Rappel</p>
+                <p className="font-mono text-sm font-semibold text-foreground">
+                  {iaMetrics.anomalies.recall}
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background/50 p-2">
+                <p className="text-[11px] text-muted-foreground">Score F1</p>
+                <p className="font-mono text-sm font-semibold text-foreground">
+                  {iaMetrics.anomalies.f1}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Matrice de confusion (Train : {iaMetrics.anomalies.train_size} · Split : {iaMetrics.split_strategy})
+              </p>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="rounded-lg border border-border bg-background/50 px-3 py-2">
+                  <span className="text-muted-foreground">Vrais négatifs (TN) : </span>
+                  <span className="font-mono font-semibold text-foreground">
+                    {iaMetrics.anomalies.confusion_matrix.tn}
+                  </span>
+                </div>
+                <div className="rounded-lg border border-border bg-background/50 px-3 py-2">
+                  <span className="text-muted-foreground">Faux positifs (FP) : </span>
+                  <span className="font-mono font-semibold text-foreground">
+                    {iaMetrics.anomalies.confusion_matrix.fp}
+                  </span>
+                </div>
+                <div className="rounded-lg border border-border bg-background/50 px-3 py-2">
+                  <span className="text-muted-foreground">Faux négatifs (FN) : </span>
+                  <span className="font-mono font-semibold text-foreground">
+                    {iaMetrics.anomalies.confusion_matrix.fn}
+                  </span>
+                </div>
+                <div className="rounded-lg border border-border bg-background/50 px-3 py-2">
+                  <span className="text-muted-foreground">Vrais positifs (TP) : </span>
+                  <span className="font-mono font-semibold text-foreground">
+                    {iaMetrics.anomalies.confusion_matrix.tp}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </>
   );
 }
@@ -217,6 +337,15 @@ export default async function AdminStatsPage() {
             />
           }
         />
+
+        <p
+          role="note"
+          className="rounded-xl border border-amber-300/70 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-950"
+        >
+          Message de prudence : ces prévisions et métriques IA sont fournies à titre{" "}
+          <strong>indicatif</strong> (modèles entraînés sur données synthétiques) ;{" "}
+          <strong>la décision finale reste humaine</strong>.
+        </p>
 
         <Suspense fallback={<StatsTablesSkeleton />}>
           <AdminStatsContent />

@@ -6,14 +6,36 @@ from pathlib import Path
 import joblib
 import numpy as np
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error, r2_score
-from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from app.synthetic_data import CAMPAIGN_HOURS, UFR_CODES, generate_synthetic_affluence_dataset
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent.parent / "artifacts"
 AFFLUENCE_MODEL_PATH = ARTIFACTS_DIR / "affluence_rf.joblib"
 DEFAULT_AGENT_CAPACITY = 25
+AFFLUENCE_FEATURE_NAMES = [
+    ("year_idx", "Année académique"),
+    ("day_idx", "Jour de campagne"),
+    ("dow", "Jour de la semaine"),
+    ("hour", "Heure"),
+    ("ufr_idx", "UFR"),
+    ("is_weekend", "Week-end"),
+    ("peak_factor", "Facteur de pic"),
+]
+
+
+def compute_sorted_feature_importances(model: RandomForestRegressor) -> list[dict]:
+    """Retourne les importances des variables du RandomForest triées par ordre décroissant."""
+    importances = getattr(model, "feature_importances_", [])
+    items = [
+        {
+            "feature": key,
+            "label": label,
+            "importance": round(float(score), 4),
+        }
+        for (key, label), score in zip(AFFLUENCE_FEATURE_NAMES, importances)
+    ]
+    return sorted(items, key=lambda item: item["importance"], reverse=True)
 
 
 class AffluenceAndStaffingModel:
@@ -21,9 +43,9 @@ class AffluenceAndStaffingModel:
 
     def __init__(self) -> None:
         x_all, y_all = generate_synthetic_affluence_dataset()
-        x_train, x_test, y_train, y_test = train_test_split(
-            x_all, y_all, test_size=0.2, random_state=42
-        )
+        split_idx = max(1, int(len(x_all) * 0.8))
+        x_train, x_test = x_all[:split_idx], x_all[split_idx:]
+        y_train, y_test = y_all[:split_idx], y_all[split_idx:]
 
         if AFFLUENCE_MODEL_PATH.exists():
             self._model: RandomForestRegressor = joblib.load(AFFLUENCE_MODEL_PATH)
@@ -38,7 +60,9 @@ class AffluenceAndStaffingModel:
         y_pred = self._model.predict(x_test)
         self.metrics = {
             "mae": round(float(mean_absolute_error(y_test, y_pred)), 3),
+            "rmse": round(float(math.sqrt(mean_squared_error(y_test, y_pred))), 3),
             "r2": round(float(r2_score(y_test, y_pred)), 3),
+            "feature_importances": compute_sorted_feature_importances(self._model),
         }
 
     def predict_affluence(
