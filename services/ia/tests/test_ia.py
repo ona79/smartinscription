@@ -78,6 +78,14 @@ def test_chatbot_faq_themes_and_fallback() -> None:
     assert orientation.status_code == 200
     assert orientation.json()["theme"] == "orientation"
 
+    typo = client.post("/chatbot/faq", json={"question": "paiemnt tarif 25000"})
+    assert typo.status_code == 200
+    assert typo.json()["theme"] == "suivi_financier"
+
+    carte = client.post("/chatbot/faq", json={"question": "comment voir ma carte etudiante"})
+    assert carte.status_code == 200
+    assert carte.json()["theme"] == "carte_etudiante"
+
     unknown = client.post("/chatbot/faq", json={"question": "zxqwert blabla inconnu"})
     assert unknown.status_code == 200
     assert unknown.json()["theme"] == "fallback"

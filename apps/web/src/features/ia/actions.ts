@@ -26,10 +26,22 @@ export type IaActionResult = ActionResult;
 
 const LOCAL_FAQ_FALLBACK: { keywords: string[]; topic: string; answer: string }[] = [
   {
-    keywords: ["frais", "combien", "25000", "25 000", "montant", "payer", "recu", "reçu"],
+    keywords: ["frais", "combien", "25000", "25 000", "montant", "payer", "tarif", "cout", "coût", "recu", "reçu"],
     topic: "Suivi financier",
     answer:
       "Les frais d'inscription s'élèvent à 25 000 FCFA (Orange Money, Wave, Free Money, Wizall ou carte) dans « Paiement ».",
+  },
+  {
+    keywords: ["carte", "qr"],
+    topic: "Carte étudiante",
+    answer:
+      "Votre carte étudiante numérique (avec QR code) est disponible dans « Mon dossier » dès la création de votre profil.",
+  },
+  {
+    keywords: ["bu", "bibliotheque", "bibliothèque"],
+    topic: "Accès BU",
+    answer:
+      "L'accès à la bibliothèque (BU) est activé par un agent après vérification et s'affiche dans « Mon dossier ».",
   },
   {
     keywords: ["document", "piece", "pièce", "diplome", "diplôme", "releve", "relevé", "photo"],
@@ -142,6 +154,9 @@ export async function askFaqChatbotAction(question: string): Promise<ChatbotResp
       lower.includes("paiement est-il") ||
       lower.includes("payé") ||
       lower.includes("mon inscription") ||
+      lower.includes("mon dossier") ||
+      lower.includes("accès bu") ||
+      lower.includes("acces bu") ||
       lower.includes("bloquée") ||
       lower.includes("statut"))
   ) {
