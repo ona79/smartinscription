@@ -28,7 +28,9 @@ Ce document décrit les jeux de données synthétiques utilisés pour entraîner
 
 ### Formule de `peak_factor` et génération de la cible
 
-$$\text{peak\_factor} = \exp\!\left(-\frac{(\text{day\_idx} - 32)^2}{2 \times 13^2}\right) + 0.45 \cdot \exp\!\left(-\frac{(\text{day\_idx} - 78)^2}{2 \times 6^2}\right)$$
+$$
+\mathrm{peak\_factor} = \exp\left(-\frac{(\mathrm{day\_idx} - 32)^2}{2 \times 13^2}\right) + 0.45 \cdot \exp\left(-\frac{(\mathrm{day\_idx} - 78)^2}{2 \times 6^2}\right)
+$$
 
 La cible $y$ est calculée à partir d'un taux de base modulé par l'UFR (`1.30`, `1.15`, `0.90`, `0.85`), un bonus matinal (`1.35` entre `9h` et `11h`, `0.75` à `13h`), un bonus lundi matin (`1.25`), un facteur week-end (`× 0.18`), puis un bruit gaussien :
 
