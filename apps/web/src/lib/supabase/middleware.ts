@@ -83,13 +83,35 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user) {
-    const role = resolveRoleFromMetadata(user.app_metadata, user.user_metadata);
+    const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
 
-    if (AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
-      const url = request.nextUrl.clone();
-      url.pathname = ROLE_DEFAULT_ROUTES[role];
-      return NextResponse.redirect(url);
+    if (isAuthRoute) {
+      // Vérifie la session auprès de Supabase avant de rediriger hors de /connexion ou /inscription,
+      // pour éviter toute boucle infinie si le cookie local est expiré ou révoqué.
+      const {
+        data: { user: verifiedUser },
+        error: verifyError,
+      } = await supabase.auth.getUser();
+
+      if (
+        !verifyError &&
+        verifiedUser &&
+        request.nextUrl.searchParams.get("raison") !== "session-expiree"
+      ) {
+        const verifiedRole = resolveRoleFromMetadata(
+          verifiedUser.app_metadata,
+          verifiedUser.user_metadata
+        );
+        const url = request.nextUrl.clone();
+        url.pathname = ROLE_DEFAULT_ROUTES[verifiedRole];
+        url.search = "";
+        return NextResponse.redirect(url);
+      }
+
+      return supabaseResponse;
     }
+
+    const role = resolveRoleFromMetadata(user.app_metadata, user.user_metadata);
 
     if (
       matchedProtected &&
