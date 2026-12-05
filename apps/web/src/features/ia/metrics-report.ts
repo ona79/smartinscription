@@ -18,6 +18,16 @@ export interface IaMetricsReport {
     mae: number;
     rmse: number;
     r2: number;
+    baseline?: {
+      method: string;
+      mae: number;
+      rmse: number;
+    };
+    baseline_by_ufr?: {
+      method: string;
+      mae: number;
+      rmse: number;
+    };
     feature_importances: FeatureImportanceItem[];
   };
   anomalies: {

@@ -1,6 +1,6 @@
 {
   "source": "synthetic",
-  "trained_at": "2026-12-05T00:36:55.954057+00:00",
+  "trained_at": "2026-12-05T00:48:54.570818+00:00",
   "split_strategy": "chronological_80_20",
   "affluence": {
     "train_size": 9504,
@@ -8,6 +8,16 @@
     "mae": 0.812,
     "rmse": 1.011,
     "r2": 0.923,
+    "baseline": {
+      "method": "mean_by_dow_and_hour",
+      "mae": 1.975,
+      "rmse": 2.605
+    },
+    "baseline_by_ufr": {
+      "method": "mean_by_dow_hour_and_ufr",
+      "mae": 1.869,
+      "rmse": 2.432
+    },
     "feature_importances": [
       {
         "feature": "peak_factor",

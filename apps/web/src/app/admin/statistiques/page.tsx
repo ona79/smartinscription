@@ -229,6 +229,33 @@ async function AdminStatsContent() {
               </div>
             </div>
 
+            {(iaMetrics.affluence.baseline || iaMetrics.affluence.baseline_by_ufr) && (
+              <div className="space-y-1 rounded-lg border border-border/80 bg-muted/30 px-3 py-2 text-xs">
+                {iaMetrics.affluence.baseline && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-muted-foreground">
+                      Base (moyenne jour × heure) :
+                    </span>
+                    <span className="font-mono font-medium text-foreground">
+                      MAE {iaMetrics.affluence.baseline.mae} · RMSE{" "}
+                      {iaMetrics.affluence.baseline.rmse}
+                    </span>
+                  </div>
+                )}
+                {iaMetrics.affluence.baseline_by_ufr && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-muted-foreground">
+                      Base (moyenne jour × heure × UFR) :
+                    </span>
+                    <span className="font-mono font-medium text-foreground">
+                      MAE {iaMetrics.affluence.baseline_by_ufr.mae} · RMSE{" "}
+                      {iaMetrics.affluence.baseline_by_ufr.rmse}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground">
                 Facteurs influents (feature importances)

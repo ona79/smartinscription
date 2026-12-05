@@ -138,6 +138,35 @@ def train_models(
     aff_r2 = round(float(r2_score(y_aff_test, y_aff_pred)), 3) if len(y_aff_test) > 1 else 0.0
     aff_importances = compute_sorted_feature_importances(rf)
 
+    # Modèle de base 1 : moyenne par jour de la semaine et par heure sur le train
+    grouped_targets: dict[tuple[int, int], list[float]] = {}
+    grouped_ufr_targets: dict[tuple[int, int, int], list[float]] = {}
+    for row, target in zip(x_aff_train, y_aff_train):
+        key = (int(row[2]), int(row[3]))
+        ufr_key = (int(row[2]), int(row[3]), int(row[4]))
+        grouped_targets.setdefault(key, []).append(float(target))
+        grouped_ufr_targets.setdefault(ufr_key, []).append(float(target))
+    group_means = {key: sum(vals) / len(vals) for key, vals in grouped_targets.items()}
+    group_ufr_means = {key: sum(vals) / len(vals) for key, vals in grouped_ufr_targets.items()}
+    global_mean = float(np.mean(y_aff_train))
+    y_base_pred = np.array(
+        [group_means.get((int(row[2]), int(row[3])), global_mean) for row in x_aff_test],
+        dtype=float,
+    )
+    baseline_mae = round(float(mean_absolute_error(y_aff_test, y_base_pred)), 3)
+    baseline_rmse = round(float(math.sqrt(mean_squared_error(y_aff_test, y_base_pred))), 3)
+
+    # Modèle de base 2 : moyenne par jour de la semaine, heure et UFR sur le train
+    y_base_ufr_pred = np.array(
+        [
+            group_ufr_means.get((int(row[2]), int(row[3]), int(row[4])), global_mean)
+            for row in x_aff_test
+        ],
+        dtype=float,
+    )
+    baseline_ufr_mae = round(float(mean_absolute_error(y_aff_test, y_base_ufr_pred)), 3)
+    baseline_ufr_rmse = round(float(math.sqrt(mean_squared_error(y_aff_test, y_base_ufr_pred))), 3)
+
     # Modèle d'anomalies (IsolationForest)
     pay_split = max(1, int(len(x_pay) * 0.8))
     x_pay_train, x_pay_test = x_pay[:pay_split], x_pay[pay_split:]
@@ -168,6 +197,16 @@ def train_models(
             "mae": aff_mae,
             "rmse": aff_rmse,
             "r2": aff_r2,
+            "baseline": {
+                "method": "mean_by_dow_and_hour",
+                "mae": baseline_mae,
+                "rmse": baseline_rmse,
+            },
+            "baseline_by_ufr": {
+                "method": "mean_by_dow_hour_and_ufr",
+                "mae": baseline_ufr_mae,
+                "rmse": baseline_ufr_rmse,
+            },
             "feature_importances": aff_importances,
         },
         "anomalies": {

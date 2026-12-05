@@ -142,6 +142,14 @@ def test_train_synthetic_writes_metrics_report() -> None:
     assert "mae" in report["affluence"]
     assert "rmse" in report["affluence"]
     assert "r2" in report["affluence"]
+    assert "baseline" in report["affluence"]
+    assert report["affluence"]["baseline"]["method"] == "mean_by_dow_and_hour"
+    assert report["affluence"]["baseline"]["mae"] > report["affluence"]["mae"]
+    assert report["affluence"]["baseline"]["rmse"] > report["affluence"]["rmse"]
+    assert "baseline_by_ufr" in report["affluence"]
+    assert report["affluence"]["baseline_by_ufr"]["method"] == "mean_by_dow_hour_and_ufr"
+    assert report["affluence"]["baseline_by_ufr"]["mae"] > report["affluence"]["mae"]
+    assert report["affluence"]["baseline_by_ufr"]["rmse"] > report["affluence"]["rmse"]
     importances = report["affluence"]["feature_importances"]
     assert len(importances) == 7
     assert importances == sorted(importances, key=lambda x: x["importance"], reverse=True)
