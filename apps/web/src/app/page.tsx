@@ -19,7 +19,7 @@ export default function HomePage() {
     <div className="flex min-h-dvh flex-col bg-background">
       {/* En-tête 56 px */}
       <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 md:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-screen-2xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-10">
           <Link href="/" className="flex min-w-0 items-center gap-2">
             <BrandLogo className="h-8 w-8 shrink-0" />
             <span className="truncate text-sm font-semibold tracking-tight text-foreground">
@@ -48,8 +48,8 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-16">
-          <div className="mx-auto max-w-2xl space-y-4 text-center">
+        <section className="mx-auto w-full max-w-screen-2xl px-4 py-8 sm:px-6 md:py-16 lg:px-10">
+          <div className="mx-auto max-w-3xl space-y-4 text-center">
             <Badge
               variant="secondary"
               className="rounded-full bg-accent px-3 py-0.5 text-xs font-medium text-accent-foreground"
@@ -134,7 +134,7 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-border bg-surface py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row md:px-6">
+        <div className="mx-auto flex w-full max-w-screen-2xl flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-10">
           <span>© {new Date().getFullYear()} SmartInscription IA</span>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/confidentialite" className="font-medium text-foreground hover:underline">
